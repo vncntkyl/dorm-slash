@@ -1,0 +1,193 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /groups/{groupId} {
+      // An exact invite-code lookup is available to signed-in users.
+      allow get: if request.auth != null;
+      allow list: if request.auth != null && request.auth.uid in resource.data.member_ids;
+      allow create: if request.auth != null
+        && groupId.matches('^[A-Za-z0-9]{20}$')
+        && request.resource.data.keys().hasAll(['name', 'owner_id', 'member_ids', 'created_at'])
+        && request.resource.data.keys().hasOnly(['name', 'owner_id', 'member_ids', 'created_at'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 80
+        && request.resource.data.owner_id == request.auth.uid
+        && request.resource.data.member_ids == [request.auth.uid]
+        && request.resource.data.created_at == request.time;
+      allow update: if request.auth != null && request.auth.uid == resource.data.owner_id;
+      match /join_requests/{userId} {
+        allow get: if request.auth != null
+          && (request.auth.uid == userId
+            || get(/databases/$(database)/documents/groups/$(groupId)).data.owner_id == request.auth.uid);
+        allow list: if request.auth != null
+          && get(/databases/$(database)/documents/groups/$(groupId)).data.owner_id == request.auth.uid;
+        allow create: if request.auth != null && request.auth.uid == userId
+          && !(request.auth.uid in get(/databases/$(database)/documents/groups/$(groupId)).data.member_ids)
+          && request.resource.data.keys().hasAll(['user_id', 'status', 'created_at'])
+          && request.resource.data.keys().hasOnly(['user_id', 'status', 'created_at'])
+          && request.resource.data.user_id == request.auth.uid
+          && request.resource.data.status == 'pending'
+          && request.resource.data.created_at == request.time;
+        allow update: if request.auth != null
+          && get(/databases/$(database)/documents/groups/$(groupId)).data.owner_id == request.auth.uid
+          && resource.data.status == 'pending'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updated_at'])
+          && request.resource.data.status in ['accepted', 'rejected']
+          && request.resource.data.updated_at == request.time;
+      }
+      match /bills/{billId} {
+        allow get, list, create, update: if request.auth != null;
+      }
+      match /payments/{paymentId} {
+        allow get, list, create, update: if request.auth != null;
+      }
+    }
+    // Collection-group search reads display profiles only, with bounded results.
+    match /{path=**}/friend_profile/{profileId} {
+      allow list: if request.auth != null
+        && request.query.limit != null && request.query.limit <= 20;
+    }
+    match /invite_profiles/{userId} {
+      // An invite permits an exact lookup, never a directory listing.
+      allow get: if true;
+      allow create, update: if request.auth != null && request.auth.uid == userId
+        && request.resource.data.keys().hasAll(['nickname', 'avatar'])
+        && request.resource.data.keys().hasOnly(['nickname', 'avatar'])
+        && request.resource.data.nickname is string
+        && request.resource.data.nickname.size() > 0
+        && request.resource.data.nickname.size() <= 40
+        && request.resource.data.avatar is string
+        && request.resource.data.nickname == getAfter(/databases/$(database)/documents/users/$(userId)).data.nickname
+        && request.resource.data.avatar == getAfter(/databases/$(database)/documents/users/$(userId)).data.avatar;
+    }
+    match /users/{userId} {
+      match /friend_profile/public {
+        // Display fields only; the parent user document remains owner-only.
+        allow get: if request.auth != null;
+        allow create, update: if request.auth != null && request.auth.uid == userId
+          && request.resource.data.keys().hasAll(['name', 'nickname', 'avatar'])
+          && request.resource.data.keys().hasOnly(['name', 'nickname', 'avatar', 'nickname_search'])
+          && (!request.resource.data.keys().hasAny(['nickname_search'])
+            || request.resource.data.nickname_search == request.resource.data.nickname.lower())
+          && request.resource.data.name is string
+          && request.resource.data.nickname is string
+          && request.resource.data.nickname.size() > 0
+          && request.resource.data.nickname.size() <= 40
+          && request.resource.data.avatar is string
+          && request.resource.data.name == getAfter(/databases/$(database)/documents/users/$(userId)).data.name
+          && request.resource.data.avatar == getAfter(/databases/$(database)/documents/users/$(userId)).data.avatar
+          && (!getAfter(/databases/$(database)/documents/users/$(userId)).data.keys().hasAny(['nickname'])
+            || request.resource.data.nickname == getAfter(/databases/$(database)/documents/users/$(userId)).data.nickname);
+      }
+      function isOwner() {
+        return request.auth != null && request.auth.uid == userId;
+      }
+      function validProfile() {
+        let data = request.resource.data;
+        return data.keys().hasAll(['id', 'auth_id', 'name', 'nickname', 'avatar', 'mobile_number', 'status'])
+          && data.keys().hasOnly(['id', 'auth_id', 'name', 'nickname', 'avatar', 'mobile_number', 'status'])
+          && data.id == userId && data.auth_id == request.auth.uid
+          && data.name is string && data.name.size() > 0
+          && data.nickname is string && data.nickname.size() > 0 && data.nickname.size() <= 40
+          && data.avatar is string && !data.avatar.matches('.*[/\\\\].*')
+          && data.mobile_number is string
+          && (data.mobile_number.size() > 0
+            || request.auth.token.firebase.sign_in_provider == 'google.com')
+          && data.status in ['active', 'inactive', 'suspended'];
+      }
+      allow read: if isOwner();
+      allow create: if isOwner() && validProfile() && request.resource.data.status == 'active';
+      allow update: if isOwner() && validProfile()
+        && request.resource.data.status == resource.data.status;
+      match /pushDevices/{fid} {
+        allow read, write: if request.auth != null
+        && request.auth.uid == userId;
+      }
+       match /notifications/{notificationId} {
+        allow read, write: if request.auth != null;
+      }
+       match /activities/{activityId} {
+        allow read, write: if request.auth != null;
+      }
+    }
+    match /connections/{connectionId} {
+  function isParticipant() {
+    return request.auth != null
+      && (
+        resource.data.sender_id == request.auth.uid
+        || resource.data.receiver_id == request.auth.uid
+      );
+  }
+
+  function isValidRequest(data) {
+    return data.sender_id == request.auth.uid
+      && data.status == 'pending';
+  }
+
+  function isValidAcceptance(data){
+    return data.receiver_id == request.auth.uid
+      && data.status == 'accepted';
+  }
+
+  function isValidCancellation() {
+    return resource.data.sender_id == request.auth.uid
+      && resource.data.status == 'pending'
+      && request.resource.data.status == 'cancelled';
+  }
+
+  function validConnection() {
+    let data = request.resource.data;
+
+    return data.keys().hasAll([
+        'sender_id',
+        'receiver_id',
+        'requested_by',
+        'status',
+        'created_at',
+        'updated_at'
+      ])
+      && data.keys().hasOnly([
+        'sender_id',
+        'receiver_id',
+        'requested_by',
+        'status',
+        'created_at',
+        'updated_at'
+      ])
+      && data.sender_id is string
+      && data.receiver_id is string
+      && data.sender_id != data.receiver_id
+      && data.requested_by == 'sender'
+      && data.created_at == request.time
+      && data.updated_at == request.time
+      && exists(
+        /databases/$(database)/documents/invite_profiles/$(data.sender_id)
+      )
+      && exists(
+        /databases/$(database)/documents/users/$(data.receiver_id)
+      );
+  }
+
+  allow read: if isParticipant();
+
+  allow create: if request.auth != null
+    && validConnection()
+    && (
+      isValidRequest(request.resource.data)
+      || isValidAcceptance(request.resource.data)
+    );
+
+  allow update: if request.auth != null
+  && (
+    (
+      isValidAcceptance(request.resource.data)
+      && resource.data.status == 'pending'
+    )
+    || isValidCancellation()
+  );
+
+  allow delete: if false;
+}
+  }
+}

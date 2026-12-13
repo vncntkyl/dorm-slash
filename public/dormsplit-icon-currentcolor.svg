@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><title>DormSplit</title><!-- Primary: oklch(0.4832 0.23532 288.64); sRGB fallback: #632dd7 --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M32 96 128 28 224 96" stroke-width="16"/>
+  <path d="M184 67V38h24v46" stroke-width="12"/>
+  <path d="M48 88v124q0 8 8 8l16-16 20 16 20-16 20 16 20-16h24l32-32V88" stroke-width="12"/>
+  <path d="M176 204v-32h32" stroke-width="8"/>
+  <path d="M88 122h80M88 154h64" stroke-width="8"/>
+</g></svg>

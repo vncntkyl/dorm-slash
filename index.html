@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="description" content="Manage your dorm bills with ease">
+    <link rel="icon" type="image/svg+xml" href="/dormsplit-icon-duotone.svg" />
+    <link rel="alternate icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#632dd7" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Dorm Split</title>
+    <!-- Critical splash styles render before the app stylesheet loads. -->
+    <style>
+      .app-loader,
+      .app-loader * {
+        box-sizing: border-box;
+      }
+      .app-loader {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: grid;
+        min-height: 100vh;
+        place-items: center;
+        background: linear-gradient(
+          155deg,
+          var(--primary, oklch(0.4832 0.23532 288.64)) 0%,
+          var(--primary, oklch(0.4832 0.23532 288.64)) 30%,
+          var(--secondary, oklch(96.744% 0.00143 285.225)) 100%
+        );
+        font-family: system-ui, sans-serif;
+        color: var(--primary-foreground, oklch(95.717% 0.02312 296.622));
+      }
+
+      .app-loader-content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        animation: app-loader-enter 400ms ease-out both;
+      }
+
+      /* Replace the initials with the app logo when it is ready. */
+      .app-loader-logo {
+        display: grid;
+        width: 6rem;
+        height: 6rem;
+        place-items: center;
+        border: 1px solid rgb(255 255 255 / 35%);
+        border-radius: 1.75rem;
+        background: rgb(255 255 255 / 15%);
+        box-shadow: 0 16px 48px rgb(0 0 0 / 10%);
+        font-size: 2rem;
+        font-weight: 600;
+        letter-spacing: -0.05em;
+      }
+
+      .app-loader-name {
+        margin: 1.25rem 0 0;
+        font-family: var(--font-heading, system-ui, sans-serif);
+        font-size: 1.25rem;
+        font-weight: 600;
+        letter-spacing: -0.025em;
+      }
+
+      .app-loader-spinner {
+        width: 1.25rem;
+        height: 1.25rem;
+        margin-top: 2rem;
+        border: 2px solid rgb(255 255 255 / 30%);
+        border-top-color: currentColor;
+        border-radius: 50%;
+        animation: app-loader-spin 900ms linear infinite;
+      }
+
+      @keyframes app-loader-enter {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes app-loader-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .app-loader-content,
+        .app-loader-spinner {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <div class="app-loader" role="status" aria-label="Loading Dorm Split">
+        <div class="app-loader-content">
+          <div class="app-loader-logo" aria-hidden="true">DS</div>
+          <p class="app-loader-name">Dorm Split</p>
+          <div class="app-loader-spinner" aria-hidden="true"></div>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

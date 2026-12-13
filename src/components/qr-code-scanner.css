@@ -1,0 +1,77 @@
+/* Scope overrides to the library's generated UI, including its inline styles. */
+.qr-scanner {
+  border: 0 !important;
+  color: var(--foreground);
+}
+
+.qr-scanner [id$="__scan_region"] {
+  overflow: hidden;
+  background: color-mix(in oklch, var(--primary) 5%, var(--background));
+}
+
+.qr-scanner [id$="__scan_region"] > img {
+  margin: 1.5rem auto;
+  opacity: 0.65;
+}
+
+.qr-scanner video {
+  display: block;
+  border-radius: 1rem;
+}
+
+.qr-scanner [id$="__dashboard"] {
+  padding: 0.5rem 1rem 1rem;
+  font-size: 0.75rem;
+}
+
+.qr-scanner button,
+.qr-scanner select,
+.qr-scanner input[type="file"]::file-selector-button {
+  min-height: 3rem;
+  max-width: 100%;
+  border: 1px solid color-mix(in oklch, var(--primary) 15%, transparent);
+  border-radius: 0.75rem;
+  padding: 0.625rem 1rem;
+  font: inherit;
+  font-weight: 500;
+}
+
+.qr-scanner button,
+.qr-scanner input[type="file"]::file-selector-button {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  cursor: pointer;
+  transition: opacity 150ms;
+}
+
+.qr-scanner button:hover {
+  opacity: 0.8;
+}
+
+.qr-scanner button:disabled {
+  cursor: wait;
+  opacity: 0.5;
+}
+
+.qr-scanner select {
+  margin-block: 0.5rem;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.qr-scanner button:focus-visible,
+.qr-scanner select:focus-visible,
+.qr-scanner input:focus-visible,
+.qr-scanner a:focus-visible,
+.qr-scanner [role="button"]:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+.qr-scanner [id="html5-qrcode-anchor-scan-type-change"] {
+  display: inline-block;
+  margin-top: 0.75rem;
+  color: var(--primary);
+  font-size: 0.75rem;
+  text-underline-offset: 3px;
+}
