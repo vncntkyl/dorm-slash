@@ -31,14 +31,16 @@ import {
   type Icon,
 } from "@phosphor-icons/react"
 import { cn } from "cn"
-import { useRef, useState } from "react"
+import { useMemo, useRef, useState } from "react"
 import { Link } from "react-router-dom"
 import { toast } from "sonner"
+import { type ToolbarAction, usePageActions } from "@/providers/toolbar-provider"
 
 function Profile() {
   const { profile, user, loading, logout } = useAuth()
   const inFlight = useRef(false)
   const [scannerOpen, setScannerOpen] = useState(false)
+  const [qrOpen, setQrOpen] = useState(false);
 
   async function handleLogout() {
     if (inFlight.current) return
@@ -55,14 +57,25 @@ function Profile() {
     }
   }
 
+  const actions = useMemo<ToolbarAction[]>(
+    () => [
+      {
+        id: "group-create",
+        type: "button",
+        label: "Show My QR",
+        icon: QrCodeIcon,
+        onClick: () => setQrOpen(true),},
+    ],
+    []
+  )
+
+  usePageActions(actions)
+
   if (loading || !profile || !user) return <AppLoader />
   return (
     <div className="flex min-h-full w-full flex-col items-center pb-4">
-      <header className="shrink-0 pb-6 font-heading text-2xl font-semibold tracking-tight text-primary-foreground">
-        Profile
-      </header>
       <div className="flex w-full shrink-0 items-center gap-4 pb-8">
-        <div className="rounded-full bg-white/15 p-2 shadow-lg ring-1 shadow-primary/15 ring-white/25">
+        <div className="rounded-full bg-primary p-2 shadow-lg ring-0 shadow-primary/15 ring-white/25">
           <AvatarRandomizer
             value={profile.avatar}
             fallback={profile.nickname}
@@ -75,16 +88,16 @@ function Profile() {
         <div className="flex w-full min-w-0 items-center gap-4">
           <div className="min-w-0 flex-1 space-y-1">
             <div className="flex items-center gap-2">
-              <h1 className="truncate font-heading text-2xl font-semibold tracking-tight text-primary-foreground">
+              <h1 className="truncate font-heading text-2xl font-semibold tracking-tight">
                 {profile.nickname}
               </h1>
             </div>
 
-            <p className="truncate text-sm text-primary-foreground/65">
+            <p className="truncate text-sm text-muted-foreground">
               {user.email}
             </p>
           </div>
-          <PersonalQRCode />
+          <PersonalQRCode open={qrOpen} setOpen={setQrOpen} />
         </div>
       </div>
       {/* {user.emailVerified ? "yes" : "no"} */}

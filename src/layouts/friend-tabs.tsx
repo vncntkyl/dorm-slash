@@ -61,7 +61,7 @@ function FriendTabs({ friends }: FriendTabsProps) {
               <TabsTrigger
                 key={value}
                 value={value}
-                className="h-10 rounded-full border-white/50 px-4 text-white/70 focus-visible:ring-0 focus-visible:outline-0 data-active:border-transparent data-active:text-primary"
+                className="h-10 rounded-full bg-zinc-200 px-4 focus-visible:ring-0 focus-visible:outline-0 data-active:bg-primary data-active:text-white dark:data-active:bg-primary dark:bg-zinc-800"
               >
                 {label}
                 {count > 0 && (
@@ -88,27 +88,27 @@ function FriendTabs({ friends }: FriendTabsProps) {
                   {tabFriends.map((friend) => (
                     <div
                       key={friend.id}
-                      className="flex items-center gap-4 rounded-full border-t border-t-white/50 bg-muted/30 p-3 shadow-md backdrop-blur-lg"
+                      className="flex items-center justify-between gap-4 rounded-full bg-white p-3 shadow-xs backdrop-blur-lg dark:bg-zinc-800"
                     >
                       <div className="size-12 shrink-0 overflow-hidden rounded-full bg-primary/10">
                         <UserAvatar seed={friend.avatar || friend.nickname} />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate font-medium text-white">
+                        <p className="truncate font-medium">
                           {friend.nickname}
                         </p>
-                        <p className="truncate text-xs text-white/80">
+                        <p className="truncate text-xs text-muted-foreground">
                           {friend.name || "Full name unavailable"}
                         </p>
                       </div>
                       <div className="flex">
                         {activeTab === "pending" ? (
                           <>
-                            <UpdateInviteDialog friend={friend} action="Accept" status="accepted"/>
-                            <UpdateInviteDialog friend={friend} action="Reject" status="rejected"/>
+                            <UpdateInviteDialog friend={friend} action="Accept" status="accepted" />
+                            <UpdateInviteDialog friend={friend} action="Reject" status="rejected" />
                           </>
                         ) : activeTab === "sent" ? (
-                          <CancelInviteDialog friend={friend}/>
+                          <CancelInviteDialog friend={friend} />
                         ) : (
                           <></>
                         )}

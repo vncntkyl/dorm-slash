@@ -20,7 +20,7 @@ import {
   DialogTrigger,
 } from "./ui/dialog"
 
-function PersonalQRCode() {
+function PersonalQRCode({ open, setOpen }: { open: boolean, setOpen: (open: boolean) => void }) {
   const { user, profile } = useAuth()
   const code = user?.uid ?? ""
   const [copied, setCopied] = useState(false)
@@ -83,7 +83,9 @@ function PersonalQRCode() {
 
   return (
     <Dialog
+      open={open}
       onOpenChange={(open) => {
+        setOpen(open)
         setCopied(false)
         if (open) {
           setInviteReady(false)
@@ -99,18 +101,6 @@ function PersonalQRCode() {
         }
       }}
     >
-      <DialogTrigger asChild>
-        <Button
-          type="button"
-          size="icon-lg"
-          variant="ghost"
-          disabled={!code}
-          aria-label="Show my QR code"
-          className="size-12 shrink-0 rounded-2xl border border-primary-foreground/15 bg-primary-foreground/10 text-primary-foreground shadow-sm backdrop-blur-sm transition-colors hover:bg-primary-foreground/20 hover:text-primary-foreground active:scale-95"
-        >
-          <QrCodeIcon className="size-6" weight="regular" aria-hidden="true" />
-        </Button>
-      </DialogTrigger>
       <DialogContent className="max-h-[90dvh] gap-6 overflow-y-auto rounded-3xl border border-primary/10 bg-linear-to-b from-primary/5 to-popover p-6 sm:max-w-sm">
         <DialogHeader className="items-center pt-3 text-center">
           <DialogTitle className="font-heading text-2xl font-semibold tracking-tight">

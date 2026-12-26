@@ -47,9 +47,9 @@ export function SearchInput({
   }
 
   return (
-    <InputGroup className="h-12 rounded-full bg-input/30 overflow-hidden">
+    <InputGroup className="h-12 rounded-full bg-input overflow-hidden">
       <InputGroupAddon className="pl-4">
-        <MagnifyingGlassIcon className="text-white" />
+        <MagnifyingGlassIcon />
       </InputGroupAddon>
       <InputGroupInput
         {...props}
@@ -58,7 +58,7 @@ export function SearchInput({
         disabled={disabled}
         placeholder={placeholder}
         onChange={(e) => handleChange(e.target.value)}
-        className="text-white placeholder:text-white/60 [&::-webkit-search-cancel-button]:hidden"
+        className="[&::-webkit-search-cancel-button]:hidden"
       />
       {search && !disabled && (
         <InputGroupAddon className="pl-4" align="inline-end">

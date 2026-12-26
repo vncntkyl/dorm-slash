@@ -54,12 +54,12 @@ function FriendsInvite() {
 
   return (
     <div className="flex min-h-full flex-col gap-6">
-      <header className="flex shrink-0 items-center justify-between gap-4 text-primary-foreground">
+      <header className="flex shrink-0 items-center justify-between gap-4">
         <div>
           <h1 className="font-heading text-2xl font-semibold tracking-tight">
             Find Friends
           </h1>
-          <p className="mt-1 text-sm text-primary-foreground/70">
+          <p className="mt-1 text-sm text-muted-foreground">
             Find your people. Grow your connection.
           </p>
         </div>
@@ -79,13 +79,13 @@ function FriendsInvite() {
           />
           <div className="mt-4" aria-live="polite" aria-busy={isFetching}>
             {!nickname ? (
-              <p className="px-4 text-sm text-primary-foreground/70">
+              <p className="px-4 text-sm text-muted-foreground">
                 Search for a friend's nickname to find them.
               </p>
             ) : isFetching ? (
               <p
                 role="status"
-                className="flex items-center gap-2 px-4 text-sm text-primary-foreground/70"
+                className="flex items-center gap-2 px-4 text-sm text-muted-foreground"
               >
                 <CircleNotchIcon
                   aria-hidden="true"
@@ -110,7 +110,7 @@ function FriendsInvite() {
             ) : matches?.length === 0 ? (
               <p
                 role="status"
-                className="px-4 text-sm text-primary-foreground/70"
+                className="px-4 text-sm text-muted-foreground"
               >
                 No matching nicknames found.
               </p>

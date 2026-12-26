@@ -39,12 +39,12 @@ export default function FriendsPage() {
 
   return (
     <div className="flex min-h-full flex-col gap-6">
-      <header className="flex shrink-0 items-center justify-between gap-4 text-primary-foreground">
+      <header className="flex shrink-0 items-center justify-between gap-4">
         <div>
           <h1 className="font-heading text-2xl font-semibold tracking-tight">
             Friends
           </h1>
-          <p className="mt-1 text-sm text-primary-foreground/70">
+          <p className="mt-1 text-sm text-muted-foreground">
             Your people, all in one place.
           </p>
         </div>

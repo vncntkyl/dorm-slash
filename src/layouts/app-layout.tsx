@@ -98,7 +98,6 @@ function AppLayout() {
     !matchPath("/balances/:friendId", pathname)
   const canSwipe = activeIndex >= 0
   const hasToolbar =
-    !pathname.includes("profile") &&
     !matchPath("/balances/:friendId", pathname) &&
     !matchPath("/groups/:id", pathname)
   return (
